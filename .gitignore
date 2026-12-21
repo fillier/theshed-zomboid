@@ -4,3 +4,6 @@
 # Bind mount directories — large game files and save data
 server/
 data/
+
+# Local agent notes
+.agents/

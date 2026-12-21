@@ -123,9 +123,9 @@ Any `PZ_SBX_Key=Value` in `.env` maps to `Key = Value` in `SandboxVars.lua`:
 
 ```env
 PZ_SBX_Zombies=4        # 1=Insane 2=VeryHigh 3=High 4=Normal 5=Low 6=None
-PZ_SBX_Loot=3           # 1=None 2=Scarce 3=Normal 4=Abundant 5=Insane
-PZ_SBX_XpMultiplier=2.0
-PZ_SBX_ZombieRespawn=0  # 0 = never respawn
+PZ_SBX_FoodLootNew=0.8  # Loot multiplier (0.00 - 4.00)
+PZ_SBX_Global=2.0       # Global XP multiplier
+PZ_SBX_ZombieRespawn=4  # 4 = never respawn
 ```
 
 See the [PZ wiki](https://pzwiki.net/wiki/Server_Settings) for the full list of sandbox options and their numeric values.
