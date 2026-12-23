@@ -39,6 +39,8 @@ if [ "$(id -u)" = "0" ]; then
         fi
     done
 
+    chown -R "${PUID}:${PGID}" /opt/steamcmd
+
     log "Dropping to uid=${PUID} gid=${PGID}"
     exec gosu "${PUID}:${PGID}" "$0" "$@"
 fi
@@ -76,7 +78,7 @@ if [ -d "${PZ_ZOMBOID_DIR}" ] && [ ! -L "${PZ_ZOMBOID_DIR}" ]; then
     cp -rp "${PZ_ZOMBOID_DIR}/." "${CONFIG_DIR}/" 2>/dev/null || true
     rm -rf "${PZ_ZOMBOID_DIR}"
 fi
-ln -sf "${CONFIG_DIR}" "${PZ_ZOMBOID_DIR}"
+ln -sfn "${CONFIG_DIR}" "${PZ_ZOMBOID_DIR}"
 
 # ── Step 1: Install / Update Server ───────────────────────────────────────────
 if [ ! -f "$PZ_BIN" ] || [ "${UPDATE_ON_START}" = "true" ]; then
@@ -171,5 +173,16 @@ log "  RCON       : ${RCON_PORT} (TCP)"
     -udpport "${SERVER_PORT_2}" &
 PZ_PID=$!
 echo "${PZ_PID}" > /data/.pz_server.pid
+
+handle_shutdown() {
+    trap - TERM INT
+    log "Shutdown signal received — saving and stopping server..."
+    /app/scripts/shutdown.sh || true
+    wait "${PZ_PID}" 2>/dev/null || true
+    rm -f /data/.pz_server.pid
+    exit 0
+}
+trap handle_shutdown TERM INT
+
 wait "${PZ_PID}"
 rm -f /data/.pz_server.pid

@@ -2,9 +2,9 @@
 # restart_scheduler.sh — Send in-game warnings and restart the PZ server on a schedule.
 #
 # Runs in the background during server operation. When the restart time arrives it
-# sends countdown warnings via RCON then sends SIGTERM to PID 1 (tini), which
-# propagates to the PZ process for a graceful shutdown. Docker's restart policy
-# then brings the container (and this scheduler) back up.
+# sends countdown warnings via RCON then invokes shutdown.sh (save + quit) for a
+# graceful shutdown. Docker's restart policy then brings the container (and this
+# scheduler) back up.
 #
 # Config (set in .env):
 #   RESTART_SCHEDULE      Daily time "HH:MM"  OR  interval "Xh" / "Xm"
@@ -79,12 +79,15 @@ do_restart() {
     log "Initiating graceful restart..."
     server_say "Server is restarting NOW. See you in a moment!"
     sleep 3
-    PID_FILE=/data/.pz_server.pid
-    if [ -f "${PID_FILE}" ]; then
-        log "Sending SIGTERM to PZ server (PID $(cat "${PID_FILE}"))..."
-        kill -TERM "$(cat "${PID_FILE}")"
-    else
-        log "WARNING: PID file not found — cannot signal server"
+    if ! /app/scripts/shutdown.sh; then
+        log "WARNING: shutdown script failed — falling back to SIGTERM"
+        PID_FILE=/data/.pz_server.pid
+        if [ -f "${PID_FILE}" ]; then
+            log "Sending SIGTERM to PZ server (PID $(cat "${PID_FILE}"))..."
+            kill -TERM "$(cat "${PID_FILE}")"
+        else
+            log "WARNING: PID file not found — cannot signal server"
+        fi
     fi
 }
 
