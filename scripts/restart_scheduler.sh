@@ -146,7 +146,7 @@ while true; do
             60)  WARN_MSG="1 minute"   ;;
         esac
 
-        if [ "$WARN_SECONDS" -gt "$WARN_AT" ]; then
+        if [ "$WARN_SECONDS" -ge "$WARN_AT" ]; then
             TARGET=$(( WARN_SECONDS - WARN_AT ))
             SLEEP_FOR=$(( TARGET - ELAPSED ))
             if [ "$SLEEP_FOR" -gt 0 ]; then

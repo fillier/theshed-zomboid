@@ -22,9 +22,10 @@ RUN dpkg --add-architecture i386 && \
 # Install SteamCMD and pre-initialise it (triggers self-update at build time,
 # not at runtime — avoids any self-update restart issues during the app install)
 RUN mkdir -p /opt/steamcmd && \
-    wget -qO- https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | \
-    tar -xzf - -C /opt/steamcmd && \
-    /opt/steamcmd/steamcmd.sh +quit || true
+    wget -qO /tmp/steamcmd.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz && \
+    tar -xzf /tmp/steamcmd.tar.gz -C /opt/steamcmd && \
+    rm /tmp/steamcmd.tar.gz && \
+    (/opt/steamcmd/steamcmd.sh +quit || /opt/steamcmd/steamcmd.sh +quit)
 
 ENV STEAMCMDDIR=/opt/steamcmd
 
