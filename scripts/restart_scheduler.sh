@@ -98,7 +98,8 @@ if [ -z "${RESTART_SCHEDULE}" ]; then
 fi
 
 if [ -z "${RCON_PASSWORD}" ]; then
-    log "WARNING: RCON_PASSWORD not set — restart will happen silently (no in-game warnings)"
+    log "ERROR: RCON_PASSWORD not set — refusing to run (RCON is required for restart warnings and graceful shutdown)"
+    exit 1
 fi
 
 log "Schedule  : ${RESTART_SCHEDULE}"

@@ -63,6 +63,11 @@ RCON_PASSWORD="${RCON_PASSWORD:-}"
 MOD_UPDATE_CHECK="${MOD_UPDATE_CHECK:-true}"
 MOD_CHECK_INTERVAL="${MOD_CHECK_INTERVAL:-10m}"
 
+if [ -z "${RCON_PASSWORD}" ]; then
+    log "ERROR: RCON_PASSWORD is not set — refusing to start (RCON is required for graceful shutdown and restart warnings)"
+    exit 1
+fi
+
 PZ_BIN="/server/start-server.sh"
 CONFIG_DIR="/data"
 SERVER_CONFIG_DIR="${CONFIG_DIR}/Server"
